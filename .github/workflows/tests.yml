@@ -1,0 +1,48 @@
+name: Test and deploy
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest
+
+  # Runs only for pushes to main, only after the tests pass, and only once the four variables
+  # from DEPLOY.md are set in GitHub. They are names, not keys.
+  deploy:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write  # lets GitHub prove to Google who it is, so no key is stored
+    concurrency: deploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+      # The keys, limits and other settings stay as they were in the first deployment
+      - run: >
+          gcloud run deploy it-helpdesk --source . --region "$REGION" --project "$PROJECT" --quiet
+          --build-service-account "projects/$PROJECT/serviceAccounts/helpdesk-build@$PROJECT.iam.gserviceaccount.com"
+        env:
+          REGION: ${{ vars.GCP_REGION }}
+          PROJECT: ${{ vars.GCP_PROJECT_ID }}

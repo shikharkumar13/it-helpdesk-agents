@@ -1,0 +1,11 @@
+# What "gcloud run deploy --source ." uploads: nothing, except what the image needs.
+# So .env can never be uploaded. Check it with: gcloud meta list-files-for-upload
+/*
+!/Dockerfile
+!/.dockerignore
+!/requirements.txt
+!/app
+!/data
+__pycache__/
+.DS_Store
+.env

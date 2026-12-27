@@ -1,0 +1,7 @@
+{
+  "anna@example.com": {"name": "Anna", "team": "Design", "password_age_days": 20, "apps": ["TeamChat"]},
+  "ben@example.com": {"name": "Ben", "team": "Sales", "password_age_days": 45, "apps": ["TeamChat"]},
+  "carla@example.com": {"name": "Carla", "team": "Engineering", "password_age_days": 10, "unlocks_in_minutes": 25, "apps": ["TeamChat", "CodeHub"]},
+  "dev@example.com": {"name": "Dev", "team": "Engineering", "password_age_days": 95, "apps": ["TeamChat"]},
+  "erin@example.com": {"name": "Erin", "team": "Finance", "password_age_days": 60, "apps": ["TeamChat", "LedgerPro"]}
+}

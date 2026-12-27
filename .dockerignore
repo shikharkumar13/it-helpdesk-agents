@@ -1,0 +1,8 @@
+# Leave everything out, then let in only what the app needs. So .env can never get in.
+*
+!requirements.txt
+!app
+!data
+**/__pycache__
+**/.DS_Store
+**/.env

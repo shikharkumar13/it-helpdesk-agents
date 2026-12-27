@@ -1,0 +1,10 @@
+{
+  "password_days": 90,
+  "apps": {
+    "TeamChat": ["Design", "Engineering", "Finance", "Sales"],
+    "SketchBoard": ["Design"],
+    "CodeHub": ["Engineering"],
+    "LedgerPro": ["Finance"],
+    "DealTracker": ["Sales", "Finance"]
+  }
+}

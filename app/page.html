@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Helpdesk</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#f4f6f4, #151a17); --card: light-dark(#fff, #1e2521);
+          --text: light-dark(#1c2621, #e6ece8); --soft: light-dark(#59665f, #9fada5);
+          --line: light-dark(#cfd8d2, #3a4640); --main: light-dark(#1f4f8f, #8fbdf5);
+          --on-main: light-dark(#fff, #0f1a2a); --warn: light-dark(#9a4a00, #ffb066); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+  p { margin: 4px 0 24px; color: var(--soft); }
+  label { display: block; font-weight: 600; margin: 16px 0 4px; }
+  input, textarea { width: 100%; font: inherit; color: inherit; background: var(--card);
+                    border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+  textarea { resize: vertical; }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+  button { font: inherit; font-weight: 600; margin-top: 16px; padding: 10px 18px; border-radius: 6px;
+           border: 1px solid var(--main); background: var(--main); color: var(--on-main); cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  button.plain { background: none; color: var(--main); margin-top: 8px; }
+  #count { float: right; font-weight: 400; color: var(--soft); }
+  #notice { min-height: 1.5em; margin-top: 16px; color: var(--text); }
+  #notice.problem, #status.needs_human { color: var(--warn); }
+  #status { font-weight: 700; color: var(--main); margin: 0; }
+  #result { border-top: 1px solid var(--line); padding-top: 24px; }
+  ul { margin: 0; padding-left: 20px; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px;
+        overflow-x: auto; font-size: .82rem; }
+  summary { cursor: pointer; font-weight: 600; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>IT Helpdesk</h1>
+  <p>Paste an employee's message to get a draft reply. Nothing is sent: you review every draft.
+     This is a demo, so use made-up data only.</p>
+
+  <form id="form">
+    <label for="email">Employee's email address</label>
+    <input id="email" type="email" maxlength="254" required placeholder="dev@example.com" autocomplete="off">
+    <label for="message">Message <span id="count">0 / 2,000</span></label>
+    <textarea id="message" rows="6" maxlength="2000" required
+              placeholder="My VPN won't connect. Can I also get CodeHub?"></textarea>
+    <button id="send">Write a draft</button>
+  </form>
+  <p id="notice" role="status"></p>
+
+  <section id="result" hidden>
+    <p id="status"></p>
+    <div id="draft-box">
+      <h2><label for="draft" style="margin:0">Draft reply</label></h2>
+      <textarea id="draft" rows="12"></textarea>
+      <button id="copy" class="plain" type="button">Copy draft</button>
+    </div>
+    <div id="facts-box"><h2>Facts behind it</h2><ul id="facts"></ul></div>
+    <details><summary>What the agents did</summary><pre id="steps"></pre></details>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+
+  $("message").addEventListener("input", () => {
+    $("count").textContent = `${$("message").value.length.toLocaleString("en")} / 2,000`;
+  });
+
+  function notice(text, problem = false) {
+    $("notice").textContent = text;
+    $("notice").classList.toggle("problem", problem);
+  }
+
+  // Everything is shown with textContent or value, so text from a message can't run as code
+  function show(result) {
+    const ready = result.status === "draft_ready";
+    const topics = result.topics.length ? ` Topic: ${result.topics.join(" and ")}.` : "";
+    $("status").className = result.status;
+    $("status").textContent = (ready ? "Draft ready for review." : `A person needs to answer this. ${result.reason}`) + topics;
+    $("draft-box").hidden = !ready;
+    $("draft").value = result.draft || "";
+    $("facts-box").hidden = !result.facts.length;
+    $("facts").replaceChildren(...result.facts.map(fact => {
+      const item = document.createElement("li");
+      item.textContent = fact;
+      return item;
+    }));
+    $("steps").textContent = result.steps.join("\n");
+    $("result").hidden = false;
+  }
+
+  $("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if ($("send").disabled) return;
+    $("send").disabled = true;
+    $("result").hidden = true;
+    const started = Date.now();
+    notice("The agents are working. This can take half a minute or more.");
+    const timer = setInterval(() => {
+      $("send").textContent = `Working… ${Math.round((Date.now() - started) / 1000)} s`;
+    }, 1000);
+    try {
+      const reply = await fetch("/api/tickets", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email: $("email").value, message: $("message").value}),
+      });
+      const data = await reply.json();
+      if (reply.ok) { show(data); notice(""); }
+      else notice(data.detail || "Something went wrong. Please try again.", true);
+    } catch {
+      notice("Could not reach the helpdesk. Check your connection and try again.", true);
+    } finally {
+      clearInterval(timer);
+      $("send").disabled = false;
+      $("send").textContent = "Write a draft";
+    }
+  });
+
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("draft").value); $("copy").textContent = "Copied"; }
+    catch { $("draft").select(); $("copy").textContent = "Press Ctrl or Cmd + C"; }
+    setTimeout(() => { $("copy").textContent = "Copy draft"; }, 2000);
+  });
+</script>
+</body>
+</html>
