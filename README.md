@@ -4,7 +4,10 @@ Paste in an employee's message and get back a draft reply, plus the facts it is 
 
 Four AI agents share the work, and each one has only the tools it needs. The company, accounts and help articles are made up. Messages are sent to OpenAI, and to Langfuse if you turn on tracing, so use only made-up data.
 
-**To put it online, follow [Deploy_CLI.md](Deploy_CLI.md).** It explains every step for a beginner.
+**To put it online, follow one of these guides.** Both explain every step for a beginner:
+
+- [Deploy_visual.md](Deploy_visual.md): in the browser, with the Google Cloud console
+- [Deploy_CLI.md](Deploy_CLI.md): in the terminal, with commands
 
 ## Run it
 
