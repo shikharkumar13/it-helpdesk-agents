@@ -21,7 +21,7 @@ jobs:
       - run: pytest
 
   # Runs only for pushes to main, only after the tests pass, and only once the four variables
-  # from DEPLOY.md are set in GitHub. They are names, not keys.
+  # from Deploy_CLI.md are set in GitHub. They are names, not keys.
   deploy:
     needs: tests
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''

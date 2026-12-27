@@ -4,7 +4,7 @@ Paste in an employee's message and get back a draft reply, plus the facts it is 
 
 Four AI agents share the work, and each one has only the tools it needs. The company, accounts and help articles are made up. Messages are sent to OpenAI, and to Langfuse if you turn on tracing, so use only made-up data.
 
-**To put it online, follow [DEPLOY.md](DEPLOY.md).** It explains every step for a beginner.
+**To put it online, follow [Deploy_CLI.md](Deploy_CLI.md).** It explains every step for a beginner.
 
 ## Run it
 
@@ -77,6 +77,6 @@ python evaluate.py --triage     # only the first agent
 | Message length | 2,000 characters | `app/main.py` |
 | Messages a day, everyone together | 50, counted in memory, so it resets when the app sleeps or restarts | `app/main.py` |
 | Rounds and time for one agent | 8 rounds, 90 seconds | `app/agents.py` |
-| One request | 10 minutes | Cloud Run setting in `DEPLOY.md` |
+| One request | 10 minutes | Cloud Run setting in `Deploy_CLI.md` |
 
 The app's own log records the topics, tool names and time taken, never the message or the email address.

@@ -1,10 +1,10 @@
 # Deploy to Google Cloud Run in the browser
 
-This guide does the same job as [DEPLOY.md](DEPLOY.md), but with the Google Cloud console instead of terminal commands. Cloud Run builds the app from its GitHub repository.
+This guide does the same job as [Deploy_CLI.md](Deploy_CLI.md), but with the Google Cloud console instead of terminal commands. Cloud Run builds the app from its GitHub repository.
 
-The Cloud Run steps were checked against Google's docs in December 2026. Google changes its labels often, so some may differ slightly. For costs and the meaning of each word, see the start of [DEPLOY.md](DEPLOY.md).
+The Cloud Run steps were checked against Google's docs in December 2026. Google changes its labels often, so some may differ slightly. For costs and the meaning of each word, see the start of [Deploy_CLI.md](Deploy_CLI.md).
 
-> **Every push to `main` goes live without waiting for the GitHub tests.** Don't also do step 12 of `DEPLOY.md`, or each push will deploy twice.
+> **Every push to `main` goes live without waiting for the GitHub tests.** Don't also do step 12 of `Deploy_CLI.md`, or each push will deploy twice.
 
 ## Step 1. Set up OpenAI and the project
 

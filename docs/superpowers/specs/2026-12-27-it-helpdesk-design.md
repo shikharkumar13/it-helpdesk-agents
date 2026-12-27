@@ -35,4 +35,4 @@ Plain Python runs them in order. Python then checks the draft. A draft with prob
 | First deployment | By hand, with `gcloud` | To learn the pieces |
 | Later deployments | GitHub Actions, only if the tests pass | No Google key is stored in GitHub |
 
-`DEPLOY.md` explains every step for a beginner.
+`Deploy_CLI.md` explains every step for a beginner.
