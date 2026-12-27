@@ -121,7 +121,8 @@ def health():
 
 @app.get("/", dependencies=LOGIN)
 def page():
-    return FileResponse(Path(__file__).parent / "page.html")
+    # no-cache: the browser may keep the page, but must check for a newer one before showing it
+    return FileResponse(Path(__file__).parent / "page.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/openapi.json", dependencies=LOGIN, include_in_schema=False)

@@ -40,6 +40,10 @@ def test_page_and_docs(client):
     assert "/api/tickets" in client.get("/openapi.json", auth=LOGIN).json()["paths"]
 
 
+def test_browser_checks_for_a_newer_page(client):
+    assert client.get("/", auth=LOGIN).headers["cache-control"] == "no-cache"
+
+
 def test_a_ticket(client):
     reply = client.post("/api/tickets", json=TICKET, auth=LOGIN)
     assert (reply.status_code, reply.json()) == (200, RESULT)
