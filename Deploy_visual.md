@@ -35,13 +35,28 @@ This is the login that the app runs as.
 | `openai-api-key` | Your OpenAI key |
 | `app-password` | A long password of your own. Save it in your password manager |
 
-3. Open each secret, then **Permissions → Grant access**. Add this account, with your own project ID, and the role **Secret Manager Secret Accessor**:
+3. Let the app read the secrets. Do all of this for **both** secrets, `openai-api-key` and `app-password`.
 
-```
-helpdesk-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com
-```
+   **Get the address of the service account:**
 
-Do this for **both** secrets.
+   1. In a new tab, open **IAM & Admin → Service Accounts**, with `it-helpdesk` selected at the top.
+   2. Copy the full email that starts with `helpdesk-runtime@`. If it isn't in the list, do step 2 first. It looks like this, with your own project ID after the `@`:
+
+      ```
+      helpdesk-runtime@YOUR_PROJECT_ID.iam.gserviceaccount.com
+      ```
+
+      The project ID is not the project *number*, the long number that Secret Manager shows in `projects/…/secrets/…`. The number won't work here.
+
+   **Give it access:**
+
+   1. In **Secret Manager**, click the secret's name, then **Permissions → Grant access**.
+   2. **New principals:** paste the email. Select the match if one appears.
+   3. **Select a role:** search for **Secret Manager Secret Accessor** and select it. Don't pick the similar **Viewer** role, because it can't read the secret's value.
+   4. **IAM condition:** leave it empty.
+   5. Click **Save**.
+
+   `helpdesk-runtime` should now be in the Permissions list with that role. Leave the entries that were already there as they are.
 
 ## Step 4. Connect GitHub
 
